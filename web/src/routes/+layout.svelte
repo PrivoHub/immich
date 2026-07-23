@@ -40,7 +40,6 @@
   import ErrorLayout from './ErrorLayout.svelte';
   import NavigationLoadingBar from './NavigationLoadingBar.svelte';
   import UploadPanel from './UploadPanel.svelte';
-  import VersionAnnouncement from './VersionAnnouncement.svelte';
 
   interface Props {
     children?: Snippet;
@@ -209,10 +208,8 @@
 
 <OnEvents {onWebsocketConnect} />
 
-<VersionAnnouncement />
-
 <svelte:head>
-  <title>{page.data.meta?.title || 'Web'} - Immich</title>
+  <title>{page.data.meta?.title || 'Web'} - {$t('app_name')}</title>
   <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
   <meta name="theme-color" content="white" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="black" media="(prefers-color-scheme: dark)" />

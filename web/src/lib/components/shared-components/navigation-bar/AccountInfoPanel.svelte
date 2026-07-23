@@ -6,8 +6,9 @@
   import { createQuery } from '#lib/queries/client.ts';
   import { getAboutInfoQuery } from '#lib/queries/server-info.query.ts';
   import { Route } from '#lib/route.ts';
+  import { openPortal } from '#lib/utils/privohub.ts';
   import { Button, Icon, IconButton, modalManager } from '@immich/ui';
-  import { mdiCog, mdiLogout, mdiPencil, mdiWrench } from '@mdi/js';
+  import { mdiCog, mdiLogout, mdiOpenInNew, mdiPencil, mdiWrench } from '@mdi/js';
   import { t } from 'svelte-i18n';
   import { fade } from 'svelte/transition';
   import { page } from '$app/state';
@@ -71,9 +72,25 @@
           {$t('account_settings')}
         </div>
       </Button>
+      <Button
+        onclick={() => {
+          onClose?.();
+          openPortal();
+        }}
+        size="small"
+        color="secondary"
+        variant="ghost"
+        shape="round"
+        class="border hover:bg-immich-primary/10 dark:border-immich-dark-gray dark:bg-gray-500 dark:text-white dark:hover:bg-immich-dark-primary/50"
+      >
+        <div class="flex place-content-center place-items-center gap-2 px-2 text-center">
+          <Icon icon={mdiOpenInNew} size="18" aria-hidden />
+          {$t('privohub_portal')}
+        </div>
+      </Button>
       {#if authManager.user.isAdmin}
         <Button
-          href={Route.systemSettings()}
+          href={Route.users()}
           onclick={onClose}
           shape="round"
           variant="ghost"

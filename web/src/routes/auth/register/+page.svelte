@@ -3,25 +3,26 @@
   import { signUpAdminMutation } from '#lib/queries/auth.query.ts';
   import { createMutation } from '#lib/queries/client.ts';
   import { Route } from '#lib/route.ts';
-  import { Alert, Button, Field, Input, PasswordInput, Text } from '@immich/ui';
+  import { Alert, Button, Field, Input, Text } from '@immich/ui';
   import { t } from 'svelte-i18n';
   import { goto } from '$app/navigation';
   import type { PageData } from './$types';
 
   let email = $state('');
-  let password = $state('');
-  let confirmPassword = $state('');
   let name = $state('');
-  let errorMessage = $derived(
-    password === confirmPassword || confirmPassword.length === 0 ? '' : $t('password_does_not_match'),
-  );
-  const valid = $derived(password === confirmPassword && confirmPassword.length > 0);
+  let errorMessage = $state('');
+  const valid = $derived(email.length > 0 && name.length > 0);
 
   interface Props {
     data: PageData;
   }
 
   let { data }: Props = $props();
+
+  const generatePassword = () => {
+    const chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ,.-{}+!#$%/()=?';
+    return Array.from(crypto.getRandomValues(new Uint32Array(24)), (n) => chars[n % chars.length]).join('');
+  };
 
   const signUp = createMutation(signUpAdminMutation);
   const loading = $derived(signUp.isPending);
@@ -34,7 +35,7 @@
     }
 
     errorMessage = '';
-    signUp.mutate([{ signUpDto: { email, password, name } }], {
+    signUp.mutate([{ signUpDto: { email, password: generatePassword(), name } }], {
       onSuccess: () => void goto(Route.login()),
       onError: () => (errorMessage = $t('errors.unable_to_create_admin_account')),
     });
@@ -49,14 +50,6 @@
 
     <Field label={$t('admin_email')} required>
       <Input bind:value={email} type="email" autocomplete="email" />
-    </Field>
-
-    <Field label={$t('admin_password')} required>
-      <PasswordInput bind:value={password} autocomplete="new-password" />
-    </Field>
-
-    <Field label={$t('confirm_admin_password')} required>
-      <PasswordInput bind:value={confirmPassword} autocomplete="new-password" />
     </Field>
 
     <Field label={$t('name')} required>

@@ -4,7 +4,6 @@ import { executeMutation, queryClient } from '#lib/queries/client.ts';
 import { getAdminConfigQuery } from '#lib/queries/config-admin.query.ts';
 import { getUserConfigQuery } from '#lib/queries/config-user.query.ts';
 import { QueryKeys } from '#lib/queries/query-keys.ts';
-import { getAboutInfoQuery } from '#lib/queries/server-info.query.ts';
 import { getMyPreferencesQuery, getMyUserQuery } from '#lib/queries/user.query.ts';
 import { Route } from '#lib/route.ts';
 import { isSharedLinkRoute } from '#lib/utils/navigation.ts';
@@ -86,10 +85,6 @@ class AuthManager {
       ]);
       if (user.isAdmin) {
         await queryClient.query(getAdminConfigQuery());
-      }
-
-      if (!user.license?.activatedAt) {
-        await queryClient.query(getAboutInfoQuery()).catch(() => {});
       }
 
       eventManager.emit('AuthUserLoaded', user);
