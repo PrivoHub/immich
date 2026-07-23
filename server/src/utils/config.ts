@@ -2,7 +2,12 @@ import AsyncLock from 'async-lock';
 import { load as loadYaml } from 'js-yaml';
 import { cloneDeep, get, isEmpty, isEqual, set, snakeCase } from 'lodash-es';
 import z from 'zod';
-import { CONFIG_ENV_PREFIX, CONFIG_ERROR_VALUE_MAX_LENGTH, CONFIG_SECRET_KEYS } from 'src/constants.js';
+import {
+  CONFIG_ENV_PREFIX,
+  CONFIG_ERROR_VALUE_MAX_LENGTH,
+  CONFIG_SECRET_KEYS,
+  PRIVOHUB_STORAGE_TEMPLATE,
+} from 'src/constants.js';
 import { AdminConfigDto, SystemConfig, configFields, defaults } from 'src/dtos/config.dto.js';
 import { ConfigSource, DatabaseLock, SystemMetadataKey } from 'src/enum.js';
 import { ConfigRepository } from 'src/repositories/config.repository.js';
@@ -165,6 +170,17 @@ const buildConfig = async (repos: RepoDeps) => {
   if (!config.ffmpeg.acceptedAudioCodecs.includes(config.ffmpeg.targetAudioCodec)) {
     config.ffmpeg.acceptedAudioCodecs.push(config.ffmpeg.targetAudioCodec);
   }
+
+  config.passkey.enabled = false;
+  // The storage layout is fixed for this deployment. Every path to a SystemConfig runs
+  // through here, so applying it after the merge covers the admin API, a row written
+  // before this shipped, and any future UI, instead of trusting a hidden setting to stay
+  // hidden. The admin panel and the onboarding step are removed from the web app to match.
+  config.storageTemplate = {
+    enabled: true,
+    hashVerificationEnabled: true,
+    template: PRIVOHUB_STORAGE_TEMPLATE,
+  };
 
   return { config, fields };
 };

@@ -94,7 +94,7 @@ type EventMap = {
   UploadAbort: [{ key: string; abortTime: string }];
 
   // user events
-  UserSignup: [{ notify: boolean; id: string; password?: string }];
+  UserSignup: [{ notify: boolean; id: string }];
   UserCreate: [UserEvent];
   /** user is soft deleted */
   UserTrash: [UserEvent];
