@@ -11,27 +11,30 @@ import { getFormatter } from '#lib/utils/i18n.ts';
 import { UserStatus, type UserAdminResponseDto } from '@immich/sdk';
 import { modalManager, type ActionItem } from '@immich/ui';
 import {
+  mdiAccountMultipleOutline,
   mdiDeleteRestore,
   mdiInformationOutline,
   mdiLockReset,
   mdiLockSmart,
   mdiPencilOutline,
-  mdiPlusBoxOutline,
   mdiTrashCanOutline,
 } from '@mdi/js';
 import { DateTime } from 'luxon';
 import type { MessageFormatter } from 'svelte-i18n';
 import { goto } from '$app/navigation';
+import { openPortal } from '#lib/utils/privohub.ts';
 
+// Accounts are not created here. Users are provisioned externally through the identity
+// provider, and password login is disabled on this deployment, so an account created
+// locally could never sign in. The action links out to where access is managed instead.
 export const getUserAdminsActions = ($t: MessageFormatter) => {
-  const Create: ActionItem = {
-    title: $t('create_user'),
-    icon: mdiPlusBoxOutline,
-    onAction: () => goto(Route.newUser()),
-    shortcuts: { shift: true, key: 'n' },
+  const ManageAccess: ActionItem = {
+    title: $t('manage_access'),
+    icon: mdiAccountMultipleOutline,
+    onAction: () => openPortal('/members'),
   };
 
-  return { Create };
+  return { ManageAccess };
 };
 
 export const getUserAdminActions = ($t: MessageFormatter, user: UserAdminResponseDto) => {
@@ -90,6 +93,7 @@ export const getUserAdminActions = ($t: MessageFormatter, user: UserAdminRespons
 
   return { Detail, Update, Delete, Restore, ResetPassword, ResetPinCode };
 };
+
 
 // TODO move password reset server-side
 const generatePassword = (length: number = 16) => {

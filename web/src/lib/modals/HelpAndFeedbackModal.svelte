@@ -1,8 +1,9 @@
 <script lang="ts">
   import FormatMessage from '#lib/elements/FormatMessage.svelte';
+  import PrivoHubModal from '#lib/modals/PrivoHubModal.svelte';
   import { ExternalRoute } from '#lib/route.ts';
   import { type ServerAboutResponseDto } from '@immich/sdk';
-  import { Heading, Icon, Link, Modal, ModalBody, Stack, Text } from '@immich/ui';
+  import { Heading, Icon, Link, ModalBody, Stack, Text } from '@immich/ui';
   import { mdiBugOutline, mdiFaceAgent, mdiGit, mdiGithub, mdiInformationOutline } from '@mdi/js';
   import { siDiscord, type SimpleIcon } from 'simple-icons';
   import { t } from 'svelte-i18n';
@@ -30,7 +31,7 @@
   {/if}
 {/snippet}
 
-<Modal title={$t('support_and_feedback')} {onClose} size="small">
+<PrivoHubModal title={$t('support_and_feedback')} {onClose} size="small">
   <ModalBody>
     {#if isThirdParty}
       <Heading size="tiny">{$t('third_party_resources')}</Heading>
@@ -63,4 +64,4 @@
       )}
     </Stack>
   </ModalBody>
-</Modal>
+</PrivoHubModal>

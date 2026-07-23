@@ -36,7 +36,7 @@
   const query = createPreloadedQuery(() => searchUsersAdminQuery({ withDeleted: true }));
   const users = $derived(query.data);
 
-  const { Create } = $derived(getUserAdminsActions($t));
+  const { ManageAccess } = $derived(getUserAdminsActions($t));
 
   const getActionsForUser = (user: UserAdminResponseDto) => {
     const { Detail, Update, Delete, Restore, ResetPassword, ResetPinCode } = getUserAdminActions($t, user);
@@ -51,9 +51,9 @@
   };
 </script>
 
-<CommandPaletteDefaultProvider name={$t('users')} actions={[Create]} />
+<CommandPaletteDefaultProvider name={$t('users')} actions={[ManageAccess]} />
 
-<AdminPageLayout breadcrumbs={[{ title: data.meta.title }]} actions={[Create]}>
+<AdminPageLayout breadcrumbs={[{ title: data.meta.title }]} actions={[ManageAccess]}>
   <Container center size="large">
     <Table class="mt-4" striped spacing="small" size="small">
       <TableHeader>

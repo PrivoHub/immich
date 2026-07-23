@@ -1,18 +1,14 @@
 <script lang="ts">
   import AuthPageLayout from '#lib/components/layouts/AuthPageLayout.svelte';
   import { eventManager } from '#lib/managers/event-manager.svelte.ts';
-  import { MutationCancelledError, createPreloadedQuery } from '#lib/queries/client.ts';
+  import { createPreloadedQuery } from '#lib/queries/client.ts';
   import { getPublicConfigQuery } from '#lib/queries/config-public.query.ts';
-  import { loginWithPasskeyMutation } from '#lib/queries/passkey.query.ts';
   import { getServerConfigQuery } from '#lib/queries/server-info.query.ts';
   import { Route } from '#lib/route.ts';
   import { oauth } from '#lib/utils.ts';
   import { getServerErrorMessage, handleError } from '#lib/utils/handle-error.ts';
-  import { login, type LoginResponseDto } from '@immich/sdk';
-  import { Alert, Button, Field, Input, PasswordInput, Stack } from '@immich/ui';
-  import { mdiShieldKeyOutline } from '@mdi/js';
-  import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
-  import { createMutation } from '@tanstack/svelte-query';
+  import { type LoginResponseDto } from '@immich/sdk';
+  import { Alert, Button, Stack } from '@immich/ui';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { goto } from '$app/navigation';
@@ -24,9 +20,6 @@
 
   let { data }: Props = $props();
 
-  let errorMessage: string = $state('');
-  let email = $state('');
-  let password = $state('');
   let oauthError = $state('');
   let loading = $state(false);
   let oauthLoading = $state(true);
@@ -39,23 +32,11 @@
   const publicConfig = $derived(queries.publicConfig.data);
   const serverConfig = $derived(queries.serverConfig.data);
 
-  const passkeySupported = browserSupportsWebAuthn();
-  const passkeyEnabled = $derived(publicConfig.passkey.enabled && passkeySupported);
-
-  const passkeyLogin = createMutation(() => ({ ...loginWithPasskeyMutation(), onSuccess: (user) => onLogin(user) }));
-  const passkeyLoading = $derived(passkeyLogin.isPending || passkeyLogin.isSuccess);
-  const passkeyError = $derived(
-    passkeyLogin.error && !(passkeyLogin.error instanceof MutationCancelledError)
-      ? getServerErrorMessage(passkeyLogin.error) || $t('errors.something_went_wrong')
-      : '',
-  );
-
   const onSuccess = async (user: LoginResponseDto) => {
     await goto(data.continueUrl, { refreshAll: true });
     eventManager.emit('AuthLogin', user);
   };
 
-  const onFirstLogin = () => goto(Route.changePassword());
   const onOnboarding = () => goto(Route.onboarding());
 
   const onLogin = async (user: LoginResponseDto) => {
@@ -121,17 +102,6 @@
     oauthLoading = false;
   });
 
-  const handleLogin = async () => {
-    try {
-      errorMessage = '';
-      loading = true;
-      const user = await login({ loginCredentialDto: { email, password } });
-      await onLogin(user);
-    } catch (error) {
-      errorMessage = getServerErrorMessage(error) || $t('errors.incorrect_email_or_password');
-      loading = false;
-    }
-  };
 
   const handleOAuthLogin = async () => {
     oauthLoading = true;
@@ -143,10 +113,6 @@
     }
   };
 
-  const onsubmit = async (event: Event) => {
-    event.preventDefault();
-    await handleLogin();
-  };
 </script>
 
 {#snippet divider()}
@@ -169,66 +135,22 @@
       </Alert>
     {/if}
 
-    {#if !oauthLoading && publicConfig.passwordLogin.enabled}
-      <form {onsubmit} class="flex flex-col gap-4">
-        {#if errorMessage}
-          <Alert color="danger" title={errorMessage} closable />
-        {/if}
-
-        <Field label={$t('email')} required="indicator">
-          <Input id="email" name="email" type="email" autocomplete="email" bind:value={email} />
-        </Field>
-
-        <Field label={$t('password')} required="indicator">
-          <PasswordInput id="password" bind:value={password} autocomplete="current-password" />
-        </Field>
-
-        <Button type="submit" size="large" shape="round" fullWidth {loading} class="mt-6">{$t('to_login')}</Button>
-      </form>
+    {#if oauthError}
+      <Alert color="danger" title={oauthError} closable />
     {/if}
-
-    {#if !oauthLoading && passkeyEnabled}
-      {#if publicConfig.passwordLogin.enabled}
-        {@render divider()}
-      {/if}
-      {#if passkeyError}
-        <Alert color="danger" title={passkeyError} closable />
-      {/if}
-      <Button
-        shape="round"
-        leadingIcon={mdiShieldKeyOutline}
-        loading={passkeyLoading}
-        disabled={loading || passkeyLoading}
-        size="large"
-        fullWidth
-        color={publicConfig.passwordLogin.enabled ? 'secondary' : 'primary'}
-        onclick={() => passkeyLogin.mutate()}
-      >
-        {$t('login_with_passkey')}
-      </Button>
-    {/if}
-
     {#if publicConfig.oauth.enabled}
-      {#if publicConfig.passwordLogin.enabled || passkeyEnabled}
-        {@render divider()}
-      {/if}
-      {#if oauthError}
-        <Alert color="danger" title={oauthError} closable />
-      {/if}
       <Button
         shape="round"
         loading={loading || oauthLoading}
         disabled={loading || oauthLoading}
         size="large"
         fullWidth
-        color={publicConfig.passwordLogin.enabled ? 'secondary' : 'primary'}
+        color="primary"
         onclick={handleOAuthLogin}
       >
         {publicConfig.oauth.buttonText}
       </Button>
-    {/if}
-
-    {#if !publicConfig.passwordLogin.enabled && !passkeyEnabled && !publicConfig.oauth.enabled}
+    {:else}
       <Alert color="warning" title={$t('login_has_been_disabled')} />
     {/if}
   </Stack>
