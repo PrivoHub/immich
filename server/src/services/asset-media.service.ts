@@ -40,6 +40,7 @@ import {
   getFilenameExtension,
 } from 'src/utils/file.js';
 import { mimeTypes } from 'src/utils/mime-types.js';
+import { getQuotaBytes, getUsedBytes } from 'src/utils/privohub-quota.js';
 import { fromChecksum } from 'src/utils/request.js';
 
 export interface AssetMediaRedirectResponse {
@@ -144,6 +145,7 @@ export class AssetMediaService extends BaseService {
         ids: [auth.user.id],
       });
 
+      await this.requirePlanSpace(file.size);
       requireQuota(auth, file.size);
 
       if (dto.livePhotoVideoId) {
@@ -333,5 +335,21 @@ export class AssetMediaService extends BaseService {
         };
       }),
     };
+  }
+
+  private async requirePlanSpace(size: number) {
+    // PrivoHub: the tenant's plan, from container env, measured against the whole
+    // shared dataset (see utils/privohub-quota). Checked before the per-user quota
+    // because it is the workspace-wide cap and cannot be raised from inside Immich;
+    // the per-user check still applies, so an owner can hand a member a tighter
+    // allowance underneath it.
+    //
+    // This fails the upload early with a clear message. It is not the last line
+    // of defence: the ZFS refquota refuses the write regardless, which is what
+    // covers the window where the cached usage reading is stale.
+    const quotaBytes = getQuotaBytes();
+    if (quotaBytes > 0 && (await getUsedBytes()) + size > quotaBytes) {
+      throw new BadRequestException('Quota has been exceeded!');
+    }
   }
 }
