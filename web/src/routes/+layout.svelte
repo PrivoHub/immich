@@ -10,6 +10,7 @@
   import { sidebarStore } from '#lib/stores/sidebar.svelte.ts';
   import { closeWebsocketConnection, openWebsocketConnection, websocketStore } from '#lib/stores/websocket.ts';
   import { maintenanceShouldRedirect } from '#lib/utils/maintenance.ts';
+  import { applyPrivoHubLogos } from '#lib/utils/privohub-logos.ts';
   import { getUiTranslations } from '#lib/utils/ui-translations.ts';
   import { getServerConfig } from '@immich/sdk';
   import {
@@ -40,6 +41,10 @@
   import ErrorLayout from './ErrorLayout.svelte';
   import NavigationLoadingBar from './NavigationLoadingBar.svelte';
   import UploadPanel from './UploadPanel.svelte';
+
+  // At module scope, so the library's own <Logo> (the one a Modal header draws
+  // for itself) never paints the stock mark on the way to first render.
+  applyPrivoHubLogos();
 
   interface Props {
     children?: Snippet;
