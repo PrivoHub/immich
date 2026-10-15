@@ -1936,7 +1936,6 @@
   "saved_settings": "Indstillingerne er gemt",
   "say_something": "Skriv noget",
   "scaffold_body_error_occurred": "Der opstod en fejl",
-  "scaffold_body_error_unrecoverable": "Der er opstået en fejl, som appen ikke kan rette. Del fejlbeskeden og staksporingen på Discord eller GitHub, så vi kan hjælpe. Hvis du bliver bedt om det, kan du rydde appens data nedenfor.",
   "scan": "Scan",
   "scan_all_libraries": "Scan alle biblioteker",
   "scan_library": "Scan",
