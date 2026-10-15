@@ -85,6 +85,20 @@ class ImmichAppBarDialog extends HookConsumerWidget {
       );
     }
 
+    // Storage and the subscription live in the PrivoHub portal; open it in the browser.
+    void openPortal(String url) {
+      ContextHelper(context).pop();
+      unawaited(launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication));
+    }
+
+    ListTile buildManageStorageButton() {
+      return buildActionButton(Icons.storage_outlined, context.t.manage_storage, () => openPortal(kPortalStorageLink));
+    }
+
+    ListTile buildPortalButton() {
+      return buildActionButton(Icons.open_in_new_rounded, context.t.privohub_portal, () => openPortal(kPortalLink));
+    }
+
     ListTile buildSettingButton() {
       return buildActionButton(
         Icons.settings_outlined,
@@ -152,7 +166,6 @@ class ImmichAppBarDialog extends HookConsumerWidget {
     }
 
     Widget buildStorageInformation() {
-      final hasUnlimitedQuota = user != null && !user.hasQuota && !user.isAdmin;
       var percentage = backupState.diskUsagePercentage / 100;
       var usedDiskSpace = backupState.diskUse;
       var totalDiskSpace = backupState.diskSize;
@@ -163,33 +176,15 @@ class ImmichAppBarDialog extends HookConsumerWidget {
         percentage = user.quotaUsageInBytes / user.quotaSizeInBytes;
       }
 
-      if (hasUnlimitedQuota) {
-        usedDiskSpace = formatBytes(user.quotaUsageInBytes);
-      }
-
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            Text(context.t.backup_controller_page_server_storage, style: context.textTheme.labelLarge),
-            if (hasUnlimitedQuota)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.t.storage_usage_unlimited(used: usedDiskSpace),
-                      style: context.textTheme.bodySmall,
-                    ),
-                  ),
-                  Semantics(
-                    label: context.t.unlimited,
-                    child: Text('∞', style: context.textTheme.titleLarge),
-                  ),
-                ],
-              )
-            else ...[
+      return InkWell(
+        onTap: () => openPortal(kPortalStorageLink),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Text(context.t.backup_controller_page_server_storage, style: context.textTheme.labelLarge),
               LinearProgressIndicator(
                 minHeight: 10.0,
                 value: percentage,
@@ -200,7 +195,7 @@ class ImmichAppBarDialog extends HookConsumerWidget {
                 style: context.textTheme.bodySmall,
               ),
             ],
-          ],
+          ),
         ),
       );
     }
@@ -308,6 +303,8 @@ class ImmichAppBarDialog extends HookConsumerWidget {
                   ),
                 ),
                 if (isReadonlyModeEnabled) buildReadonlyMessage(),
+                buildManageStorageButton(),
+                buildPortalButton(),
                 buildAppLogButton(),
                 buildFreeUpSpaceButton(),
                 buildSettingButton(),
