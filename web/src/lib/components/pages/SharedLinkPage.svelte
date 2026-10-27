@@ -10,6 +10,7 @@
   import { sharedLinkLoginMutation } from '#lib/queries/shared-link.query.ts';
   import { setSharedLink } from '#lib/utils.ts';
   import { navigate } from '#lib/utils/navigation.ts';
+  import { SITE_URL } from '#lib/utils/privohub.ts';
   import { SharedLinkType, type AssetResponseDto, type SharedLinkResponseDto } from '@immich/sdk';
   import { Button, PasswordInput } from '@immich/ui';
   import { onDestroy, tick } from 'svelte';
@@ -89,7 +90,7 @@
   <header>
     <ControlAppBar>
       {#snippet leading()}
-        <a data-sveltekit-preload-data="hover" class="ms-4" href="/">
+        <a data-sveltekit-preload-data="hover" class="ms-4" href={authManager.authenticated ? '/' : SITE_URL}>
           <PrivoHubLogo variant="inline" />
         </a>
       {/snippet}

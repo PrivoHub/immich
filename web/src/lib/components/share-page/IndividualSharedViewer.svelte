@@ -17,6 +17,7 @@
   import { fileUploadHandler, openFileUploadDialog } from '#lib/utils/file-uploader.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
+  import { SITE_URL } from '#lib/utils/privohub.ts';
   import { type SharedLinkResponseDto } from '@immich/sdk';
   import { IconButton, toastManager } from '@immich/ui';
   import { mdiDownload, mdiFileImagePlusOutline, mdiSelectAll } from '@mdi/js';
@@ -109,7 +110,7 @@
     {:else}
       <ControlAppBar>
         {#snippet leading()}
-          <a data-sveltekit-preload-data="hover" class="ms-4" href="/">
+          <a data-sveltekit-preload-data="hover" class="ms-4" href={authManager.authenticated ? '/' : SITE_URL}>
             <PrivoHubLogo variant={mediaQueryManager.maxMd ? 'icon' : 'inline'} class="min-w-10" />
           </a>
         {/snippet}
