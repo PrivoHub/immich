@@ -4,6 +4,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import { Redis } from 'ioredis';
 import { ServerOptions } from 'socket.io';
 import { ConfigRepository } from 'src/repositories/config.repository.js';
+import { socketIoKey } from 'src/utils/privohub-socket-io.js';
 
 export class WebSocketAdapter extends IoAdapter {
   constructor(private app: INestApplicationContext) {
@@ -15,11 +16,12 @@ export class WebSocketAdapter extends IoAdapter {
     const server = super.createIOServer(port, options);
     const pubClient = new Redis(redis);
     const subClient = pubClient.duplicate();
+    // Per-tenant prefix: Redis pub/sub is server-wide, so the default prefix would join
+    // every tenant on the shared Valkey into one socket.io cluster. Extra socket servers
+    // (upstream's backups socket) keep their own channel under the same tenant prefix.
     const isImmichSocket = !options?.path || options.path === '/api/socket.io';
-    const adapterOpts = {
-      key: isImmichSocket ? undefined : `socket.io` + options.path,
-    };
-    server.adapter(createAdapter(pubClient, subClient, adapterOpts));
+    const key = socketIoKey(redis);
+    server.adapter(createAdapter(pubClient, subClient, { key: isImmichSocket ? key : key + options.path }));
     return server;
   }
 }
