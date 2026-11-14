@@ -31,6 +31,7 @@ import { FileUploadInterceptor } from 'src/middleware/file-upload.interceptor.js
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { UserService } from 'src/services/user.service.js';
 import { sendFile } from 'src/utils/file.js';
+import { assertPrivohubUserUpdate } from 'src/utils/privohub-lockdown.js';
 import { UUIDParamDto } from 'src/validation.js';
 
 @ApiTags(ApiTag.Users)
@@ -82,6 +83,7 @@ export class UserController {
     history: new HistoryBuilder().added('v1').beta('v1').stable('v2').v3PatchMigration(),
   })
   updateMyUser(@Auth() auth: AuthDto, @Body() dto: UserUpdateMeDto): Promise<UserAdminResponseDto> {
+    assertPrivohubUserUpdate(dto);
     return this.service.updateMe(auth, dto);
   }
 
@@ -89,6 +91,7 @@ export class UserController {
   @ApiExcludeEndpoint()
   @Authenticated({ permission: Permission.UserUpdate })
   updateMyUserV3(@Auth() auth: AuthDto, @Body() dto: UserUpdateMeDto): Promise<UserAdminResponseDto> {
+    assertPrivohubUserUpdate(dto);
     return this.service.updateMe(auth, dto);
   }
 
