@@ -1,5 +1,4 @@
 import { authManager } from '#lib/managers/auth-manager.svelte.ts';
-import PasswordResetSuccessModal from '#lib/modals/PasswordResetSuccessModal.svelte';
 import UserDeleteConfirmModal from '#lib/modals/UserDeleteConfirmModal.svelte';
 import UserRestoreConfirmModal from '#lib/modals/UserRestoreConfirmModal.svelte';
 import { executeMutation, readPreloadedQuery } from '#lib/queries/client.ts';
@@ -15,7 +14,6 @@ import {
   mdiAccountMultipleOutline,
   mdiDeleteRestore,
   mdiInformationOutline,
-  mdiLockReset,
   mdiLockSmart,
   mdiPencilOutline,
   mdiTrashCanOutline,
@@ -76,12 +74,6 @@ export const getUserAdminActions = ($t: MessageFormatter, user: UserAdminRespons
     onAction: () => modalManager.show(UserRestoreConfirmModal, { user }),
   };
 
-  const ResetPassword: ActionItem = {
-    icon: mdiLockReset,
-    title: $t('reset_password'),
-    $if: () => authManager.user.id !== user.id && !user.deletedAt,
-    onAction: () => handleResetPasswordUserAdmin(user),
-  };
 
   const ResetPinCode: ActionItem = {
     icon: mdiLockSmart,
@@ -90,41 +82,10 @@ export const getUserAdminActions = ($t: MessageFormatter, user: UserAdminRespons
     onAction: () => handleResetPinCodeUserAdmin(user),
   };
 
-  return { Detail, Update, Delete, Restore, ResetPassword, ResetPinCode };
+  return { Detail, Update, Delete, Restore, ResetPinCode };
 };
 
 
-// TODO move password reset server-side
-const generatePassword = (length: number = 16) => {
-  let generatedPassword = '';
-
-  const characterSet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ,.-{}+!#$%/()=?';
-
-  for (let i = 0; i < length; i++) {
-    const buffer = new Uint32Array(1);
-    crypto.getRandomValues(buffer);
-    let randomNumber = buffer[0];
-    randomNumber /= 2 ** 32;
-    randomNumber = Math.floor(randomNumber * characterSet.length);
-
-    generatedPassword += characterSet[randomNumber];
-  }
-
-  return generatedPassword;
-};
-
-const handleResetPasswordUserAdmin = async (user: UserAdminResponseDto) => {
-  const $t = await getFormatter();
-  const password = generatePassword();
-  await executeMutation(
-    updateUserAdminMutation,
-    [{ id: user.id, userAdminUpdateDto: { password, shouldChangePassword: true } }],
-    {
-      confirm: { prompt: $t('admin.confirm_user_password_reset', { values: { user: user.name } }) },
-      onSuccess: () => void modalManager.show(PasswordResetSuccessModal, { newPassword: password }),
-    },
-  );
-};
 
 const handleResetPinCodeUserAdmin = async (user: UserAdminResponseDto) => {
   const $t = await getFormatter();
