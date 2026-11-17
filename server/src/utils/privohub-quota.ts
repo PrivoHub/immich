@@ -74,6 +74,22 @@ export const getUsedBytes = async (): Promise<number> => {
   return usedBytes;
 };
 
+/**
+ * The message for a quota refusal, unchanged from upstream on purpose: the mobile
+ * app compares it exactly and stops its foreground backup run on it, while any
+ * other error just fails that one asset and moves on to the next.
+ */
+export const QUOTA_EXCEEDED_MESSAGE = 'Quota has been exceeded!';
+
+/**
+ * Whether `incomingBytes` more would take the workspace past its plan. Always
+ * false when the feature is off.
+ */
+export const exceedsQuota = async (incomingBytes: number): Promise<boolean> => {
+  const quotaBytes = getQuotaBytes();
+  return quotaBytes > 0 && (await getUsedBytes()) + incomingBytes > quotaBytes;
+};
+
 /** Drops the cached reading. Tests only. */
 export const resetUsageCache = () => {
   cache = undefined;
