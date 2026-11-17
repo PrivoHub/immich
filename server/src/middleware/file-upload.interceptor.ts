@@ -16,6 +16,7 @@ import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { StorageRepository } from 'src/repositories/storage.repository.js';
 import { AssetMediaService } from 'src/services/asset-media.service.js';
 import { asUploadRequest, mapToUploadFile } from 'src/utils/asset.util.js';
+import { QUOTA_EXCEEDED_MESSAGE, exceedsQuota } from 'src/utils/privohub-quota.js';
 
 export function getFile(files: UploadFiles, property: 'assetData' | 'sidecarData') {
   const file = files[property]?.[0];
@@ -74,6 +75,7 @@ export class FileUploadInterceptor implements NestInterceptor {
 
     const handler: RequestHandler | null = this.getHandler(route as RouteKey);
     if (handler) {
+      await this.requirePlanSpace(context_.getRequest());
       await new Promise<void>((resolve, reject) => {
         const next: NextFunction = (error) => (error ? reject(transformException(error)) : resolve());
         const maybePromise = handler(context_.getRequest(), context_.getResponse(), next);
@@ -84,6 +86,27 @@ export class FileUploadInterceptor implements NestInterceptor {
     }
 
     return next.handle();
+  }
+
+  /**
+   * PrivoHub: refuse an upload the plan has no room for before any of it is
+   * written. AssetMediaService.requireQuota only runs once the file has landed,
+   * and on a full dataset the write fails first (EDQUOT from the refquota), so
+   * the client got a 500 instead of the quota message. The mobile app stops its
+   * backup run only on that exact message and retries anything else.
+   *
+   * Content-Length is the whole multipart body (the file, the form fields and
+   * any sidecar), so it overstates the file by a few hundred bytes: an upload
+   * that would have fit by less than that is refused, which is harmless. With no
+   * length (a chunked body) only a workspace with no space left at all is
+   * refused here. Either way requireQuota still checks the exact size after.
+   */
+  private async requirePlanSpace(request: AuthRequest) {
+    const declared = Number(request.headers['content-length']);
+    const incoming = Number.isFinite(declared) && declared > 0 ? declared : 1;
+    if (await exceedsQuota(incoming)) {
+      throw new BadRequestException(QUOTA_EXCEEDED_MESSAGE);
+    }
   }
 
   private fileFilter(request: AuthRequest, file: Express.Multer.File, callback: multer.FileFilterCallback) {
@@ -101,7 +124,11 @@ export class FileUploadInterceptor implements NestInterceptor {
       } else {
         this.logger.error(`Upload failed with: ${error}`);
       }
-      this.assetService.onUploadError(request, file).catch(this.logger.error);
+      // A bound call: passing this.logger.error itself loses `this`, so a failed
+      // cleanup threw a TypeError from the logger and took the API worker down.
+      this.assetService
+        .onUploadError(request, file)
+        .catch((error) => this.logger.error(`Failed to clean up after the upload error: ${error}`));
     });
 
     try {
