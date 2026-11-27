@@ -294,6 +294,23 @@ describe(SystemConfigService.name, () => {
       await expect(sut.getAdminConfig()).resolves.toEqual(updatedConfig);
     });
 
+    it('should apply the PrivoHub schedule over the stored config', async () => {
+      vi.stubEnv('PRIVOHUB_NIGHTLY_START', '22:40');
+      try {
+        mocks.systemMetadata.get.mockResolvedValue({
+          nightlyTasks: { startTime: '04:00' },
+          backup: { database: { enabled: true } },
+        });
+
+        const config = await sut.getAdminConfig();
+        expect(config.nightlyTasks.startTime).toBe('22:40');
+        expect(config.integrityChecks.checksumFiles.cronExpression).toBe('40 23 * * *');
+        expect(config.backup.database.enabled).toBe(false);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+
     it('should load the config from a json file', async () => {
       mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
       mocks.systemMetadata.readFile.mockResolvedValue(JSON.stringify(partialConfig));
