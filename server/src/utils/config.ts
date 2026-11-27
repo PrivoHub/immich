@@ -15,6 +15,7 @@ import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
 import type { DeepPartial } from 'src/types.js';
 import { unsetDeep } from 'src/utils/misc.js';
+import { applyPrivohubSchedule } from 'src/utils/privohub-schedule.js';
 
 type RepoDeps = {
   configRepo: ConfigRepository;
@@ -181,6 +182,10 @@ const buildConfig = async (repos: RepoDeps) => {
     hashVerificationEnabled: true,
     template: PRIVOHUB_STORAGE_TEMPLATE,
   };
+
+  // The platform sets when this workspace's scheduled jobs run. Applied here for the same
+  // reason as the storage layout: every path to a SystemConfig runs through it.
+  applyPrivohubSchedule(config);
 
   return { config, fields };
 };
