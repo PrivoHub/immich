@@ -1,5 +1,4 @@
 <script lang="ts">
-  import FormatMessage from '#lib/elements/FormatMessage.svelte';
   import PrivoHubModal from '#lib/modals/PrivoHubModal.svelte';
   import { ExternalRoute } from '#lib/route.ts';
   import { type ServerAboutResponseDto } from '@immich/sdk';
@@ -45,13 +44,6 @@
     {/if}
 
     <Heading size="tiny">{$t('official_immich_resources')}</Heading>
-    <Text>
-      <FormatMessage key="support_ensure_latest">
-        {#snippet children({ message })}
-          <Link href="https://github.com/immich-app/immich/releases">{message}</Link>
-        {/snippet}
-      </FormatMessage>
-    </Text>
 
     <Stack class="mt-5">
       {@render link(ExternalRoute.docs(), mdiInformationOutline, $t('documentation'))}
