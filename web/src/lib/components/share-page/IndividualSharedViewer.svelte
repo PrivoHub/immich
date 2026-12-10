@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Action } from '#lib/components/asset-viewer/actions/action.ts';
+  import PrivoHubLogo from '#lib/components/shared-components/PrivoHubLogo.svelte';
   import AssetSelectControlBar from '#lib/components/timeline/AssetSelectControlBar.svelte';
   import DownloadAction from '#lib/components/timeline/actions/DownloadAction.svelte';
   import RemoveFromSharedLink from '#lib/components/timeline/actions/RemoveFromSharedLinkAction.svelte';
@@ -14,10 +15,9 @@
   import { downloadArchive } from '#lib/utils/asset-utils.ts';
   import { fileUploadHandler, openFileUploadDialog } from '#lib/utils/file-uploader.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
+  import { SITE_URL } from '#lib/utils/privohub.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
   import { getAssetInfo, type SharedLinkResponseDto } from '@immich/sdk';
-  import PrivoHubLogo from '$lib/components/shared-components/PrivoHubLogo.svelte';
-  import { SITE_URL } from '$lib/utils/privohub';
   import { IconButton, toastManager } from '@immich/ui';
   import { mdiDownload, mdiFileImagePlusOutline, mdiSelectAll } from '@mdi/js';
   import { t } from 'svelte-i18n';

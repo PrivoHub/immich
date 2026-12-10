@@ -7,6 +7,7 @@ import { updateUserAdminMutation } from '#lib/queries/user-admin.query.ts';
 import { Route } from '#lib/route.ts';
 import type { HeaderButtonActionItem } from '#lib/types.ts';
 import { getFormatter } from '#lib/utils/i18n.ts';
+import { openPortal } from '#lib/utils/privohub.ts';
 import { UserStatus, type UserAdminResponseDto } from '@immich/sdk';
 import { modalManager, type ActionItem } from '@immich/ui';
 import {
@@ -20,7 +21,6 @@ import {
 import { DateTime } from 'luxon';
 import type { MessageFormatter } from 'svelte-i18n';
 import { goto } from '$app/navigation';
-import { openPortal } from '#lib/utils/privohub.ts';
 
 // Accounts are not created here. Users are provisioned externally through the identity
 // provider, and password login is disabled on this deployment, so an account created
@@ -75,7 +75,6 @@ export const getUserAdminActions = ($t: MessageFormatter, user: UserAdminRespons
     onAction: () => modalManager.show(UserRestoreConfirmModal, { user }),
   };
 
-
   const ResetPinCode: ActionItem = {
     icon: mdiLockSmart,
     title: $t('reset_pin_code'),
@@ -85,8 +84,6 @@ export const getUserAdminActions = ($t: MessageFormatter, user: UserAdminRespons
 
   return { Detail, Update, Delete, Restore, ResetPinCode };
 };
-
-
 
 const handleResetPinCodeUserAdmin = async (user: UserAdminResponseDto) => {
   const $t = await getFormatter();

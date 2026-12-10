@@ -1,4 +1,4 @@
-import { ExecutionContext } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard, Authenticated } from 'src/middleware/auth.guard.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
@@ -87,16 +87,16 @@ describe(AuthGuard.name, () => {
   });
 
   describe('class-level @Authenticated()', () => {
-    it('should apply the controller options to its undecorated routes', async () => {
+    // PrivoHub: the controller's admin flag reaches the lockdown too, so an admin route
+    // declared on the class (upstream's backups controllers) is refused unless listed.
+    it('should refuse an unlisted admin route declared on the controller', async () => {
       const authenticate = vitest.spyOn(authService, 'authenticate').mockResolvedValue({} as never);
 
-      await expect(sut.canActivate(contextFor(AdminTestController.prototype.route, AdminTestController))).resolves.toBe(
-        true,
-      );
+      await expect(
+        sut.canActivate(contextFor(AdminTestController.prototype.route, AdminTestController)),
+      ).rejects.toThrowError(ForbiddenException);
 
-      expect(authenticate).toHaveBeenCalledWith(
-        expect.objectContaining({ metadata: expect.objectContaining({ adminRoute: true }) }),
-      );
+      expect(authenticate).not.toHaveBeenCalled();
     });
   });
 });

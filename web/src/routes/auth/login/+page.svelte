@@ -3,7 +3,6 @@
   import { eventManager } from '#lib/managers/event-manager.svelte.ts';
   import { createPreloadedQuery } from '#lib/queries/client.ts';
   import { getPublicConfigQuery } from '#lib/queries/config-public.query.ts';
-  import { getServerConfigQuery } from '#lib/queries/server-info.query.ts';
   import { Route } from '#lib/route.ts';
   import { oauth } from '#lib/utils.ts';
   import { getServerErrorMessage, handleError } from '#lib/utils/handle-error.ts';
@@ -24,13 +23,8 @@
   let loading = $state(false);
   let oauthLoading = $state(true);
 
-  const queries = {
-    publicConfig: createPreloadedQuery(getPublicConfigQuery),
-    serverConfig: createPreloadedQuery(getServerConfigQuery),
-  };
-
-  const publicConfig = $derived(queries.publicConfig.data);
-  const serverConfig = $derived(queries.serverConfig.data);
+  const query = createPreloadedQuery(getPublicConfigQuery);
+  const publicConfig = $derived(query.data);
 
   const onSuccess = async (user: LoginResponseDto) => {
     await goto(data.continueUrl, { refreshAll: true });
@@ -38,28 +32,6 @@
   };
 
   const onOnboarding = () => goto(Route.onboarding());
-
-  const onLogin = async (user: LoginResponseDto) => {
-    if (user.isAdmin && !serverConfig.isOnboarded) {
-      await onOnboarding();
-      return;
-    }
-
-    // change the user password before we onboard them
-    if (!user.isAdmin && user.shouldChangePassword && publicConfig.passwordLogin.enabled) {
-      await onFirstLogin();
-      return;
-    }
-
-    // We want to onboard after the first login since their password will change
-    // and handleLogin will be called again (relogin). We then do onboarding on that next call.
-    if (!user.isOnboarded) {
-      await onOnboarding();
-      return;
-    }
-
-    await onSuccess(user);
-  };
 
   onMount(async () => {
     if (!publicConfig.oauth.enabled) {
@@ -102,7 +74,6 @@
     oauthLoading = false;
   });
 
-
   const handleOAuthLogin = async () => {
     oauthLoading = true;
     oauthError = '';
@@ -113,17 +84,6 @@
     }
   };
 </script>
-
-{#snippet divider()}
-  <div class="my-4 inline-flex w-full items-center justify-center">
-    <hr class="my-4 h-px w-3/4 border-0 bg-gray-200 dark:bg-gray-600" />
-    <span
-      class="absolute inset-s-1/2 -translate-x-1/2 bg-gray-50 px-3 font-medium text-gray-900 uppercase dark:bg-neutral-900 dark:text-white"
-    >
-      {$t('or')}
-    </span>
-  </div>
-{/snippet}
 
 <AuthPageLayout title={data.meta.title}>
   <Stack gap={4}>

@@ -1,26 +1,26 @@
 import type { SystemConfig } from 'src/dtos/config.dto.js';
 
 /**
- * PrivoHub: when a workspace runs its scheduled maintenance.
- *
- * Upstream starts every scheduled job at a fixed wall-clock time: nightly tasks and the
- * library scan at 00:00, the database backup at 02:00 and all three integrity checks at
- * 03:00. Every workspace on the platform would then start the same work in the same minute.
- * PRIVOHUB_NIGHTLY_START (HH:MM, server time), set by the platform per workspace, moves
- * them to that workspace's own slot:
- *
- *   start          nightly tasks, library scan
- *   start + 1 h    integrity checks (missing, untracked, checksums)
- *
- * The checksum check reads original files, so it gets a short nightly budget. It keeps a
- * checkpoint and resumes from it on the next run, so the whole library is still covered,
- * spread over several nights instead of read in one.
- *
- * The built-in database backup is turned off: the platform backs up every workspace
- * database itself, and these copies would be written into the workspace's own storage.
- *
- * Unset or invalid leaves upstream behaviour untouched.
- */
+PrivoHub: when a workspace runs its scheduled maintenance.
+
+Upstream starts every scheduled job at a fixed wall-clock time: nightly tasks and the
+library scan at 00:00, the database backup at 02:00 and all three integrity checks at
+03:00. Every workspace on the platform would then start the same work in the same minute.
+PRIVOHUB_NIGHTLY_START (HH:MM, server time), set by the platform per workspace, moves
+them to that workspace's own slot:
+
+  start          nightly tasks, library scan
+  start + 1 h    integrity checks (missing, untracked, checksums)
+
+The checksum check reads original files, so it gets a short nightly budget. It keeps a
+checkpoint and resumes from it on the next run, so the whole library is still covered,
+spread over several nights instead of read in one.
+
+The built-in database backup is turned off: the platform backs up every workspace
+database itself, and these copies would be written into the workspace's own storage.
+
+Unset or invalid leaves upstream behaviour untouched.
+*/
 
 export const PRIVOHUB_CHECKSUM_TIME_LIMIT_MS = 15 * 60 * 1000;
 
