@@ -189,7 +189,7 @@ export default defineConfig({
     },
     server: {
       deps: {
-        inline: ['@futo-org/backups-orchestrator-ui', '@material-symbols/svg-400'],
+        inline: ['@material-symbols/svg-400'],
       },
     },
     name: 'web:unit',
