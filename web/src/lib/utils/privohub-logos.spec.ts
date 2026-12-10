@@ -1,5 +1,5 @@
-import { logoManager, Theme } from '@immich/ui';
-import { applyPrivoHubLogos, PRIVOHUB_LOGOS } from '$lib/utils/privohub-logos';
+import { PRIVOHUB_LOGOS, applyPrivoHubLogos } from '#lib/utils/privohub-logos.ts';
+import { Theme, logoManager } from '@immich/ui';
 
 const VARIANTS = ['icon', 'logo', 'inline', 'stacked', 'stacked-futo'] as const;
 

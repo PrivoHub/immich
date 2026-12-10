@@ -40,7 +40,9 @@ export const WelcomeEmail = ({
   return (
     <ImmichLayout
       preview={
-        customTemplate ? templatePreview(customTemplate, usableTemplateVariables) : `You've been invited to PrivoHub Photos.`
+        customTemplate
+          ? templatePreview(customTemplate, usableTemplateVariables)
+          : `You've been invited to PrivoHub Photos.`
       }
     >
       {customTemplate && (

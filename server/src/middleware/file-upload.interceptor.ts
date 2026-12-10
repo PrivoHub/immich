@@ -89,18 +89,18 @@ export class FileUploadInterceptor implements NestInterceptor {
   }
 
   /**
-   * PrivoHub: refuse an upload the plan has no room for before any of it is
-   * written. AssetMediaService.requireQuota only runs once the file has landed,
-   * and on a full dataset the write fails first (EDQUOT from the refquota), so
-   * the client got a 500 instead of the quota message. The mobile app stops its
-   * backup run only on that exact message and retries anything else.
-   *
-   * Content-Length is the whole multipart body (the file, the form fields and
-   * any sidecar), so it overstates the file by a few hundred bytes: an upload
-   * that would have fit by less than that is refused, which is harmless. With no
-   * length (a chunked body) only a workspace with no space left at all is
-   * refused here. Either way requireQuota still checks the exact size after.
-   */
+  PrivoHub: refuse an upload the plan has no room for before any of it is
+  written. AssetMediaService.requireQuota only runs once the file has landed,
+  and on a full dataset the write fails first (EDQUOT from the refquota), so
+  the client got a 500 instead of the quota message. The mobile app stops its
+  backup run only on that exact message and retries anything else.
+  
+  Content-Length is the whole multipart body (the file, the form fields and
+  any sidecar), so it overstates the file by a few hundred bytes: an upload
+  that would have fit by less than that is refused, which is harmless. With no
+  length (a chunked body) only a workspace with no space left at all is
+  refused here. Either way requireQuota still checks the exact size after.
+  */
   private async requirePlanSpace(request: AuthRequest) {
     const declared = Number(request.headers['content-length']);
     const incoming = Number.isFinite(declared) && declared > 0 ? declared : 1;

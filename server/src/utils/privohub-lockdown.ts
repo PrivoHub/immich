@@ -4,15 +4,15 @@ import type { AdminConfigDto } from 'src/dtos/config.dto.js';
 import type { UserAdminUpdateDto, UserUpdateMeDto } from 'src/dtos/user.dto.js';
 
 /**
- * A PrivoHub Photos workspace is run by the platform: sign-in, storage, machine learning
- * and backups are managed for every workspace, and people are added and removed in the
- * PrivoHub portal. A workspace admin manages the people already in the workspace and the
- * background jobs, nothing more.
- *
- * Routes are named `Controller.handler`. An admin route that is not listed here is
- * refused, so a route added by a future upstream release stays closed until it is
- * reviewed and listed.
- */
+A PrivoHub Photos workspace is run by the platform: sign-in, storage, machine learning
+and backups are managed for every workspace, and people are added and removed in the
+PrivoHub portal. A workspace admin manages the people already in the workspace and the
+background jobs, nothing more.
+
+Routes are named `Controller.handler`. An admin route that is not listed here is
+refused, so a route added by a future upstream release stays closed until it is
+reviewed and listed.
+*/
 export const PRIVOHUB_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   // People in the workspace
   'UserAdminController.searchUsersAdmin',
@@ -88,10 +88,10 @@ export const redactAdminConfig = (config: AdminConfigDto): AdminConfigDto => {
 };
 
 /**
- * The settings to save for an admin update: the current settings with only the editable
- * keys taken from the request. Everything else in the request is ignored, which also
- * keeps the redacted secrets the client was shown from being written back.
- */
+The settings to save for an admin update: the current settings with only the editable
+keys taken from the request. Everything else in the request is ignored, which also
+keeps the redacted secrets the client was shown from being written back.
+*/
 export const restrictAdminConfigUpdate = (current: AdminConfigDto, requested: AdminConfigDto): AdminConfigDto => {
   const next = cloneDeep(current);
   for (const path of PRIVOHUB_EDITABLE_CONFIG) {

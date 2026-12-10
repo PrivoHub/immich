@@ -31,7 +31,7 @@ const allRoutes = (): Route[] => {
       if (name === 'constructor' || typeof handler !== 'function') {
         continue;
       }
-      const options = getAuthenticatedOptions(reflector, handler as () => void);
+      const options = getAuthenticatedOptions(reflector, [handler as () => void, controller]);
       if (options) {
         routes.push({ route: `${controller.name}.${name}`, admin: !!options.admin });
       }
@@ -62,9 +62,9 @@ const withSecrets = () => {
 };
 
 /**
- * Every admin route of this release, open or not. A new upstream release that adds one
- * fails here so it gets reviewed; until then the guard refuses it.
- */
+Every admin route of this release, open or not. A new upstream release that adds one
+fails here so it gets reviewed; until then the guard refuses it.
+*/
 const KNOWN_ADMIN_ROUTES = [
   ...PRIVOHUB_ADMIN_ROUTES,
   'ConfigAdminController.getAdminConfigFields',
@@ -93,6 +93,8 @@ const KNOWN_ADMIN_ROUTES = [
   'MaintenanceController.setMaintenanceMode',
   'NotificationAdminController.createNotification',
   'NotificationAdminController.getNotificationTemplateAdmin',
+  'NotificationAdminController.previewNotificationTemplateAdmin',
+  'NotificationAdminController.sendTestAppriseAdmin',
   'NotificationAdminController.sendTestEmailAdmin',
   'ServerController.deleteServerLicense',
   'ServerController.getServerLicense',

@@ -3,6 +3,7 @@
   import { Card, CardBody, CardHeader, Heading, VStack } from '@immich/ui';
   import type { Snippet } from 'svelte';
   import { t } from 'svelte-i18n';
+
   interface Props {
     title?: string;
     children?: Snippet;

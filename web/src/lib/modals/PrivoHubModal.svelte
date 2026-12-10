@@ -1,5 +1,5 @@
 <script lang="ts">
-  import PrivoHubLogo from '$lib/components/shared-components/PrivoHubLogo.svelte';
+  import PrivoHubLogo from '#lib/components/shared-components/PrivoHubLogo.svelte';
   import { CloseButton, Modal, ModalHeader } from '@immich/ui';
   import type { Snippet } from 'svelte';
 

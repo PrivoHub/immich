@@ -1,8 +1,8 @@
 <script lang="ts">
-  import PrivoHubModal from '$lib/modals/PrivoHubModal.svelte';
-  import { locale } from '$lib/stores/preferences.store';
-  import { getByteUnitString } from '$lib/utils/byte-units';
-  import { openPortal } from '$lib/utils/privohub';
+  import PrivoHubModal from '#lib/modals/PrivoHubModal.svelte';
+  import { locale } from '#lib/stores/preferences.store.ts';
+  import { getByteUnitString } from '#lib/utils/byte-units.ts';
+  import { openPortal } from '#lib/utils/privohub.ts';
   import { Button, ModalBody, ModalFooter, Text } from '@immich/ui';
   import { t } from 'svelte-i18n';
 

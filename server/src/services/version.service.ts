@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { SemVer, lt } from 'semver';
-import type { ArgOf } from 'src/repositories/event.repository.js';
 import { serverVersion } from 'src/constants.js';
 import { OnEvent, OnJob } from 'src/decorators.js';
 import { ServerVersionResponseDto } from 'src/dtos/server.dto.js';
 import { DatabaseLock, ImmichWorker, JobName, JobStatus, QueueName } from 'src/enum.js';
+import type { ArgOf } from 'src/repositories/event.repository.js';
 import { BaseService } from 'src/services/base.service.js';
 
 @Injectable()
@@ -45,10 +45,10 @@ export class VersionService extends BaseService {
   }
 
   /**
-   * The upstream version check is removed: this deployment never contacts
-   * version.immich.cloud and never announces a release to the client. The handler only
-   * exists because the job registry requires one for every JobName.
-   */
+  The upstream version check is removed: this deployment never contacts
+  version.immich.cloud and never announces a release to the client. The handler only
+  exists because the job registry requires one for every JobName.
+  */
   @OnJob({ name: JobName.VersionCheck, queue: QueueName.BackgroundTask })
   handleVersionCheck(): Promise<JobStatus> {
     return Promise.resolve(JobStatus.Skipped);
