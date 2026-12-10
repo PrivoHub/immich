@@ -527,6 +527,13 @@ describe(SystemConfigService.name, () => {
       }
     });
 
+    it('should keep the off-site backup flag off whatever is stored', async () => {
+      mocks.systemMetadata.get.mockResolvedValue({ backup: { beta: true } });
+
+      const config = await sut.getAdminConfig();
+      expect(config.backup.beta).toBe(false);
+    });
+
     it('should load the config from a json file', async () => {
       mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
       mocks.systemMetadata.readFile.mockResolvedValue(JSON.stringify(partialConfig));
