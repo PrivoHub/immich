@@ -12,9 +12,7 @@
       "connect-src": [
         "'self'",
         "blob:",
-        "https://pay.futo.org",
-        "https://static.immich.cloud",
-        "https://tiles.immich.cloud"
+        "https://tiles.privohub.com"
       ],
       "worker-src": ["'self'", "blob:"],
       "frame-src": ["'self'"],
