@@ -602,7 +602,7 @@ describe(AssetMediaService.name, () => {
       );
     });
 
-    it('should name the file after the library path when the storage template is enabled', async () => {
+    it('should keep the uploaded name when the storage template is enabled', async () => {
       const asset = AssetFactory.create({
         originalPath: '/data/library/admin/2024/IMG_1234.jpg',
         originalFileName: 'upload.jpg',
@@ -614,14 +614,14 @@ describe(AssetMediaService.name, () => {
       await expect(sut.downloadOriginal(authStub.admin, asset.id, {})).resolves.toEqual(
         new ImmichFileResponse({
           path: '/data/library/admin/2024/IMG_1234.jpg',
-          fileName: 'IMG_1234.jpg',
+          fileName: 'upload.jpg',
           contentType: 'image/jpeg',
           cacheControl: CacheControl.PrivateWithCache,
         }),
       );
     });
 
-    it('should name an edited file after the library path when the storage template is enabled', async () => {
+    it('should keep the uploaded name of an edited file when the storage template is enabled', async () => {
       const fullsizeEdited = AssetFileFactory.create({
         type: AssetFileType.FullSize,
         isEdited: true,
@@ -641,7 +641,7 @@ describe(AssetMediaService.name, () => {
       await expect(sut.downloadOriginal(authStub.admin, asset.id, {})).resolves.toEqual(
         new ImmichFileResponse({
           path: '/data/thumbs/admin/ab/cd/asset-1_fullsize_edited.jpeg',
-          fileName: 'IMG_1234.jpeg',
+          fileName: 'upload.jpeg',
           contentType: 'image/jpeg',
           cacheControl: CacheControl.PrivateWithCache,
         }),

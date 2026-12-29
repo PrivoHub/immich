@@ -192,7 +192,8 @@ const updatedConfig = Object.freeze<SystemConfig>({
     roleClaim: 'immich_role',
   },
   passkey: {
-    enabled: true,
+    // PrivoHub: off by default, sign-in is managed by the PrivoHub account.
+    enabled: false,
     domain: null,
     additionalDomains: [],
   },

@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { cloneDeep, get, set } from 'lodash-es';
 import type { AdminConfigDto } from 'src/dtos/config.dto.js';
-import type { UserAdminUpdateDto, UserUpdateMeDto } from 'src/dtos/user.dto.js';
+import type { UserAdminUpdateDto } from 'src/dtos/user.dto.js';
 
 /**
 A PrivoHub Photos workspace is run by the platform: sign-in, storage, machine learning
@@ -127,12 +127,5 @@ export const assertPrivohubUserAdminUpdate = (dto: UserAdminUpdateDto): void => 
   }
   if (dto.pinCode !== undefined && dto.pinCode !== null) {
     throw new BadRequestException('A PIN code can only be reset, not set, by an admin');
-  }
-};
-
-/** Upstream no longer accepts a password here; this keeps it refused if that changes. */
-export const assertPrivohubUserUpdate = (dto: UserUpdateMeDto & { password?: unknown }): void => {
-  if (dto.password !== undefined) {
-    throw new BadRequestException('Passwords are managed by the PrivoHub account');
   }
 };

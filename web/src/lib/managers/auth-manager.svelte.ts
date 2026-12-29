@@ -18,9 +18,7 @@ class AuthManager {
   params = $derived(this.isSharedLink ? { key: page.params.key, slug: page.params.slug } : {});
 
   #cacheVersion = $state(0);
-  #trackedQueryHashes = new Set(
-    [QueryKeys.myUser(), QueryKeys.myPreferences()].map((queryKey) => hashKey(queryKey)),
-  );
+  #trackedQueryHashes = new Set([QueryKeys.myUser(), QueryKeys.myPreferences()].map((queryKey) => hashKey(queryKey)));
 
   get #user() {
     void this.#cacheVersion;

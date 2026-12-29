@@ -11,7 +11,6 @@ import {
   PRIVOHUB_ADMIN_ROUTES,
   PRIVOHUB_BLOCKED_ROUTES,
   assertPrivohubUserAdminUpdate,
-  assertPrivohubUserUpdate,
   isPrivohubRouteBlocked,
   redactAdminConfig,
   restrictAdminConfigUpdate,
@@ -231,11 +230,6 @@ describe('privohub lockdown', () => {
       expect(() => assertPrivohubUserAdminUpdate({ password: '' })).toThrow();
       expect(() => assertPrivohubUserAdminUpdate({ shouldChangePassword: true })).toThrow();
       expect(() => assertPrivohubUserAdminUpdate({ pinCode: '123456' })).toThrow();
-    });
-
-    it('refuses a password on the own profile', () => {
-      expect(() => assertPrivohubUserUpdate({ name: 'New name' })).not.toThrow();
-      expect(() => assertPrivohubUserUpdate({ password: 'secret' })).toThrow();
     });
   });
 });

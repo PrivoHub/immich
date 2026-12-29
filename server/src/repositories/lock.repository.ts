@@ -23,9 +23,8 @@ export class LockRepository implements OnApplicationShutdown {
     private logger: LoggingRepository,
   ) {
     this.logger.setContext(LockRepository.name);
-    const { redis } = configRepository.getEnv();
-    this.released = `${socketIoKey(redis)}-lock:released`;
-    this.redis = new Redis({ ...redis, lazyConnect: true });
+    this.redis = new Redis({ ...configRepository.getEnv().redis, lazyConnect: true });
+    this.released = `${socketIoKey(this.redis.options)}-lock:released`;
     this.subscriber = this.redis.duplicate();
     this.subscriber.on('message', (_channel: string, key: string) => {
       this.releases.get(key)?.resolve();

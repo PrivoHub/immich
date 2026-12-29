@@ -838,7 +838,8 @@ export const defaults = Object.freeze<SystemConfig>({
     allowInsecureRequests: false,
   },
   passkey: {
-    enabled: true,
+    // PrivoHub: sign-in is managed by the PrivoHub account; the passkey routes are closed.
+    enabled: false,
     domain: null,
     additionalDomains: [],
   },

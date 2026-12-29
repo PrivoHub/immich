@@ -141,7 +141,7 @@ describe(DownloadService.name, () => {
       expect(archiveMock.addFile).toHaveBeenNthCalledWith(2, asset2.originalPath, asset2.originalFileName);
     });
 
-    it('should name files after the library path when the storage template is enabled', async () => {
+    it('should keep the uploaded names when the storage template is enabled', async () => {
       const archiveMock = {
         addFile: vitest.fn(),
         finalize: vitest.fn(),
@@ -167,11 +167,11 @@ describe(DownloadService.name, () => {
       await sut.downloadArchive(authStub.admin, { assetIds: [asset.id, editedAsset.id] });
 
       expect(archiveMock.addFile).toHaveBeenCalledTimes(2);
-      expect(archiveMock.addFile).toHaveBeenNthCalledWith(1, '/data/library/admin/2024/IMG_1234.jpg', 'IMG_1234.jpg');
+      expect(archiveMock.addFile).toHaveBeenNthCalledWith(1, '/data/library/admin/2024/IMG_1234.jpg', 'upload.jpg');
       expect(archiveMock.addFile).toHaveBeenNthCalledWith(
         2,
         '/data/thumbs/admin/ab/cd/asset-2_fullsize_edited.jpeg',
-        'IMG_5678.jpeg',
+        'upload.jpeg',
       );
     });
 

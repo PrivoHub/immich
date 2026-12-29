@@ -4,7 +4,6 @@ import { ConfigAdminController } from 'src/controllers/config-admin.controller.j
 import { ConfigPublicController } from 'src/controllers/config-public.controller.js';
 import { ConfigUserController } from 'src/controllers/config-user.controller.js';
 import { defaults, mapPublicConfig, mapUserConfig } from 'src/dtos/config.dto.js';
-import { Permission } from 'src/enum.js';
 import { StorageTemplateService } from 'src/services/storage-template.service.js';
 import { SystemConfigService } from 'src/services/system-config.service.js';
 import { errorDto } from 'test/medium/responses.js';
@@ -59,14 +58,31 @@ describe('config controllers', () => {
   });
 
   describe('GET /admin/config/fields', () => {
-    it('should require admin authentication', async () => {
-      await request(ctx.getHttpServer()).get('/admin/config/fields');
+    it('should be refused before authentication', async () => {
+      const { status } = await request(ctx.getHttpServer()).get('/admin/config/fields');
+      expect(status).toBe(403);
+      expect(ctx.authenticate).not.toHaveBeenCalled();
+    });
+  });
 
-      expect(ctx.authenticate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          metadata: expect.objectContaining({ adminRoute: true, permission: Permission.AdminConfigRead }),
-        }),
-      );
+  describe.each(['put', 'patch'] as const)('%s /admin/config', (method) => {
+    it('should save only the editable settings and hide credentials', async () => {
+      const current = validConfig();
+      current.oauth.clientSecret = 'client-secret';
+      service.getAdminConfig.mockResolvedValue(current);
+      service.updateAdminConfig.mockImplementation((dto) => Promise.resolve(dto));
+      const requested = validConfig();
+      requested.map.enabled = !current.map.enabled;
+      requested.passwordLogin.enabled = !current.passwordLogin.enabled;
+
+      const { status, body } = await request(ctx.getHttpServer())[method]('/admin/config').send(requested);
+
+      expect(status).toBe(200);
+      const saved = service.updateAdminConfig.mock.calls[0][0];
+      expect(saved.map.enabled).toBe(requested.map.enabled);
+      expect(saved.passwordLogin.enabled).toBe(current.passwordLogin.enabled);
+      expect(saved.oauth.clientSecret).toBe('client-secret');
+      expect(body.oauth.clientSecret).toBe('');
     });
   });
 
@@ -99,29 +115,12 @@ describe('config controllers', () => {
   });
 
   describe('POST /admin/config/storage-template/preview', () => {
-    it('should return the preview', async () => {
-      storageTemplateService.previewStorageTemplate.mockReturnValue({ preview: '2022/IMAGE_56437' });
-
-      const { status, body } = await request(ctx.getHttpServer())
+    it('should be refused before authentication', async () => {
+      const { status } = await request(ctx.getHttpServer())
         .post('/admin/config/storage-template/preview')
         .send({ template: '{{y}}/{{filename}}' });
-
-      expect(status).toBe(200);
-      expect(body).toEqual({ preview: '2022/IMAGE_56437' });
-    });
-
-    it('should require a template', async () => {
-      const { status, body } = await request(ctx.getHttpServer())
-        .post('/admin/config/storage-template/preview')
-        .send({});
-
-      expect(status).toBe(400);
-      expect(body).toEqual(
-        errorDto.validationError([
-          { path: ['template'], message: 'Invalid input: expected string, received undefined' },
-        ]),
-      );
-      expect(storageTemplateService.previewStorageTemplate).not.toHaveBeenCalled();
+      expect(status).toBe(403);
+      expect(ctx.authenticate).not.toHaveBeenCalled();
     });
   });
 

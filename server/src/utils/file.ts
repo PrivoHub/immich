@@ -23,13 +23,11 @@ export function getFilenameExtension(path: string) {
 
 type DownloadAsset = { originalPath: string; originalFileName: string; editedPath?: string | null };
 
-export function getDownloadFile(
-  { originalPath, originalFileName, editedPath }: DownloadAsset,
-  { storageTemplate }: { storageTemplate: { enabled: boolean } },
-) {
+// PrivoHub: the storage template is always on here and nobody chose it, so a download
+// keeps the name the file was uploaded with instead of the name it has on disk.
+export function getDownloadFile({ originalPath, originalFileName, editedPath }: DownloadAsset) {
   const path = editedPath ?? originalPath;
-  const libraryFileName = storageTemplate.enabled ? originalPath : originalFileName;
-  const name = sanitize(getFileNameWithoutExtension(libraryFileName)) || 'unnamed';
+  const name = sanitize(getFileNameWithoutExtension(originalFileName)) || 'unnamed';
   return { path, name, extension: getFilenameExtension(path) };
 }
 

@@ -48,13 +48,13 @@ describe(UserController.name, () => {
       expect(service.updateMe).toHaveBeenCalledWith(undefined, expect.objectContaining({ avatarColor: null }));
     });
 
-    it('should refuse a password', async () => {
+    it('should ignore a password', async () => {
       const { status } = await request(ctx.getHttpServer())
         .patch(`/users/me`)
         .set('Authorization', `Bearer token`)
-        .send({ password: 'password' });
-      expect(status).toBe(400);
-      expect(service.updateMe).not.toHaveBeenCalled();
+        .send({ name: 'New name', password: 'password' });
+      expect(status).toBe(200);
+      expect(service.updateMe).toHaveBeenCalledWith(undefined, { name: 'New name' });
     });
   });
 

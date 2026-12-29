@@ -239,10 +239,8 @@ export class AssetMediaService extends BaseService {
   async downloadOriginal(auth: AuthDto, id: string, dto: AssetDownloadOriginalDto): Promise<ImmichFileResponse> {
     await this.requireAccess({ auth, permission: Permission.AssetDownload, ids: [id] });
 
-    const config = await this.getConfig({ withCache: true });
-
     const asset = await this.assetRepository.getForOriginal(id, isEditedOnly(auth, dto.edited));
-    const { path, name, extension } = getDownloadFile(asset, config);
+    const { path, name, extension } = getDownloadFile(asset);
 
     return new ImmichFileResponse({
       path,

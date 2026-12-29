@@ -172,7 +172,6 @@ const buildConfig = async (repos: RepoDeps) => {
     config.ffmpeg.acceptedAudioCodecs.push(config.ffmpeg.targetAudioCodec);
   }
 
-  config.passkey.enabled = false;
   // The storage layout is fixed for this deployment. Every path to a SystemConfig runs
   // through here, so applying it after the merge covers the admin API, a row written
   // before this shipped, and any future UI, instead of trusting a hidden setting to stay
