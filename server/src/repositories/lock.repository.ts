@@ -4,16 +4,18 @@ import { setTimeout } from 'node:timers/promises';
 import { ConfigRepository } from 'src/repositories/config.repository.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { handlePromiseError } from 'src/utils/misc.js';
+import { socketIoKey } from 'src/utils/privohub-socket-io.js';
 
 const LEASE_MS = 15_000;
-const RELEASED = 'immich:lock:released';
 const RENEW = `if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) end return 0`;
-const RELEASE = `if redis.call('get', KEYS[1]) == ARGV[1] then redis.call('del', KEYS[1]) return redis.call('publish', '${RELEASED}', KEYS[1]) end return 0`;
+const RELEASE = `if redis.call('get', KEYS[1]) == ARGV[1] then redis.call('del', KEYS[1]) return redis.call('publish', ARGV[2], KEYS[1]) end return 0`;
 
 @Injectable()
 export class LockRepository implements OnApplicationShutdown {
   private readonly redis: Redis;
   private readonly subscriber: Redis;
+  // Pub/sub is server-wide, so the channel is scoped to this instance's database index
+  private readonly released: string;
   private readonly releases = new Map<string, PromiseWithResolvers<void>>();
 
   constructor(
@@ -21,7 +23,9 @@ export class LockRepository implements OnApplicationShutdown {
     private logger: LoggingRepository,
   ) {
     this.logger.setContext(LockRepository.name);
-    this.redis = new Redis({ ...configRepository.getEnv().redis, lazyConnect: true });
+    const { redis } = configRepository.getEnv();
+    this.released = `${socketIoKey(redis)}-lock:released`;
+    this.redis = new Redis({ ...redis, lazyConnect: true });
     this.subscriber = this.redis.duplicate();
     this.subscriber.on('message', (_channel: string, key: string) => {
       this.releases.get(key)?.resolve();
@@ -30,7 +34,7 @@ export class LockRepository implements OnApplicationShutdown {
   }
 
   setup() {
-    return this.subscriber.subscribe(RELEASED);
+    return this.subscriber.subscribe(this.released);
   }
 
   onApplicationShutdown() {
@@ -55,7 +59,7 @@ export class LockRepository implements OnApplicationShutdown {
     return {
       [Symbol.asyncDispose]: async () => {
         clearInterval(renewal);
-        await this.redis.eval(RELEASE, 1, key, token);
+        await this.redis.eval(RELEASE, 1, key, token, this.released);
       },
     };
   }
