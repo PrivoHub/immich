@@ -55,11 +55,28 @@ export const PRIVOHUB_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   'SystemMetadataController.getVersionCheckState',
 ]);
 
-/** Routes refused for everyone. Sign-in is managed by the PrivoHub account. */
+/** Routes refused for everyone. */
 export const PRIVOHUB_BLOCKED_ROUTES: ReadonlySet<string> = new Set([
+  // Sign-in is managed by the PrivoHub account
   'AuthController.changePassword',
   'OAuthController.linkOAuthAccount',
   'OAuthController.unlinkOAuthAccount',
+  'PasskeyController.startRegistration',
+  'PasskeyController.finishRegistration',
+  'PasskeyController.startAuthentication',
+  'PasskeyController.finishAuthentication',
+  'PasskeyController.searchPasskeys',
+  'PasskeyController.getPasskey',
+  'PasskeyController.updatePasskey',
+  'PasskeyController.deletePasskey',
+
+  // Resumable uploads (alpha) do not pass through the plan storage check
+  'AssetUploadController.startUpload',
+  'AssetUploadController.resumeUpload',
+  'AssetUploadController.uploadSidecar',
+  'AssetUploadController.cancelUpload',
+  'AssetUploadController.getUploadStatus',
+  'AssetUploadController.getUploadOptions',
 ]);
 
 export const isPrivohubRouteBlocked = (controller: string, handler: string, adminRoute: boolean): boolean => {
@@ -113,7 +130,8 @@ export const assertPrivohubUserAdminUpdate = (dto: UserAdminUpdateDto): void => 
   }
 };
 
-export const assertPrivohubUserUpdate = (dto: UserUpdateMeDto): void => {
+/** Upstream no longer accepts a password here; this keeps it refused if that changes. */
+export const assertPrivohubUserUpdate = (dto: UserUpdateMeDto & { password?: unknown }): void => {
   if (dto.password !== undefined) {
     throw new BadRequestException('Passwords are managed by the PrivoHub account');
   }

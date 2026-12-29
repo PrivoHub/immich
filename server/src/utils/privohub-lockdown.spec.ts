@@ -58,6 +58,7 @@ const withSecrets = () => {
   const config = mapAdminConfig(defaults);
   config.oauth.clientSecret = 'client-secret';
   config.notifications.smtp.transport.password = 'smtp-password';
+  config.notifications.apprise.password = 'apprise-password';
   return config;
 };
 
@@ -152,6 +153,14 @@ describe('privohub lockdown', () => {
       expect(isPrivohubRouteBlocked('OAuthController', 'unlinkOAuthAccount', false)).toBe(true);
     });
 
+    it('blocks every passkey and resumable upload route', () => {
+      const routes = allRoutes().filter(({ route }) => /^(Passkey|AssetUpload)Controller\./.test(route));
+      expect(routes.length).toBeGreaterThan(0);
+      for (const { route } of routes) {
+        expect(PRIVOHUB_BLOCKED_ROUTES.has(route), route).toBe(true);
+      }
+    });
+
     it('leaves other user routes alone', () => {
       expect(isPrivohubRouteBlocked('AssetController', 'getAssetInfo', false)).toBe(false);
       expect(isPrivohubRouteBlocked('UserController', 'updateMyUser', false)).toBe(false);
@@ -187,6 +196,7 @@ describe('privohub lockdown', () => {
 
       expect(redacted.oauth.clientSecret).toBe('');
       expect(redacted.notifications.smtp.transport.password).toBe('');
+      expect(redacted.notifications.apprise.password).toBe('');
       expect(config.oauth.clientSecret).toBe('client-secret');
     });
 
