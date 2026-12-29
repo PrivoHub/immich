@@ -173,10 +173,6 @@ const buildConfig = async (repos: RepoDeps) => {
   }
 
   config.passkey.enabled = false;
-  // Upstream's off-site backup integration is not part of this build; keep its flag off
-  // so the web app never offers it, whatever a stored config says.
-  config.backup.beta = false;
-
   // The storage layout is fixed for this deployment. Every path to a SystemConfig runs
   // through here, so applying it after the merge covers the admin API, a row written
   // before this shipped, and any future UI, instead of trusting a hidden setting to stay

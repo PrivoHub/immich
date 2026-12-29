@@ -48,8 +48,6 @@
     setSharedLink(link);
     passwordRequired = false;
     title = (link.album ? link.album.albumName : $t('public_share')) + ' - ' + $t('app_name');
-    description =
-      link.description || $t('shared_photos_and_videos_count', { values: { assetCount: link.assets.length } });
     await tick();
     await navigate(
       { targetRoute: 'current', assetId: null, assetGridRouteSearchParams: assetViewerManager.gridScrollTarget },

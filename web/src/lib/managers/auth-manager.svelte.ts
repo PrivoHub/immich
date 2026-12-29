@@ -19,7 +19,7 @@ class AuthManager {
 
   #cacheVersion = $state(0);
   #trackedQueryHashes = new Set(
-    [QueryKeys.myUser(), QueryKeys.myPreferences(), QueryKeys.serverAbout()].map((queryKey) => hashKey(queryKey)),
+    [QueryKeys.myUser(), QueryKeys.myPreferences()].map((queryKey) => hashKey(queryKey)),
   );
 
   get #user() {
@@ -30,10 +30,6 @@ class AuthManager {
   get #preferences() {
     void this.#cacheVersion;
     return queryClient.getQueryData(getMyPreferencesQuery().queryKey);
-  }
-
-  get isPurchased() {
-    return !!this.#user?.license?.activatedAt || !!queryClient.getQueryData(getAboutInfoQuery().queryKey)?.licensed;
   }
 
   get authenticated() {
